@@ -1,0 +1,550 @@
+{
+  "name": "05_Telegram_Reply_Updater",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -224,
+        48
+      ],
+      "id": "3373f4d5-7424-432d-973e-3c2db2f7b02f",
+      "name": "Telegram Trigger",
+      "webhookId": "4921162f-454d-42e4-8805-b79ee51576f1",
+      "credentials": {
+        "telegramApi": {
+          "id": "f2sDx7FdxATtHJqO",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "48461a50-0161-406d-94b1-4049e21ed926",
+              "leftValue": "={{ $json.message.reply_to_message?.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -48,
+        48
+      ],
+      "id": "347eeda8-4cb2-4207-941a-aa5c5b6f7d71",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7246cf11-96d4-4c25-9aad-f069cd80e49c",
+              "name": "order_id",
+              "value": "={{ $json.message.reply_to_message.text.match(/ORD-[A-Za-z0-9-]+/)?.[0] }}",
+              "type": "string"
+            },
+            {
+              "id": "18efba05-5c41-4ad7-93cd-7eed09350b02",
+              "name": "customer_reply",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        144,
+        -144
+      ],
+      "id": "cc5fbb9c-df05-4745-aad2-3998a15be052",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1luFZik7XLHr_uw14gkvkwZV1OoJyuPGbYl264DoMmoU",
+          "mode": "list",
+          "cachedResultName": "COD Shield Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1luFZik7XLHr_uw14gkvkwZV1OoJyuPGbYl264DoMmoU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1446324615,
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1luFZik7XLHr_uw14gkvkwZV1OoJyuPGbYl264DoMmoU/edit#gid=1446324615"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "order_id",
+              "lookupValue": "={{ $json.order_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        -144
+      ],
+      "id": "931e0862-6492-4645-af33-9b7b9408f1a5",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "3WdSSmCl56GFq67v",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an e-commerce COD Risk & NDR Verification Agent.\n\nOrder ID: {{ $json.order_id }}\nCurrent Risk Level: {{ $json.risk_level }}\nCurrent Status: {{ $json.status }}\nPrevious Reason:{{ $json.ai_reason }}\nCustomer Reply: {{ $('Edit Fields').item.json.customer_reply }}\n\nSTRICT RULES:\n1. If Current Risk Level is HIGH:\n   - If customer provided a valid/complete address (house/flat no., landmark) OR clearly confirmed the order:\n     - new_risk_level: \"LOW\"\n     - new_status: \"READY_TO_SHIP\"\n     - updated_reason: Brief summary of what the customer verified.\n   - If reply is vague, abusive, or asks to cancel:\n     - new_risk_level: \"HIGH\"\n     - new_status: \"CANCEL_OR_MANUAL_REVIEW\"\n     - updated_reason: Why it remains high risk.\n\n2. If Current Risk Level is NDR:\n   - If customer provided a corrected/complete address OR a delivery reschedule date/time:\n     - new_risk_level: \"NDR\"\n     - new_status: \"DELIVERY_RETRY\"\n     - updated_reason: Exact updated address or reschedule date/time from reply.\n   - If customer refuses or cancels:\n     - new_risk_level: \"NDR\"\n     - new_status: \"RTO_INITIATED\"\n     - updated_reason: Customer refused/cancelled.\n1. If Current Risk Level is HIGH or MEDIUM (or order is waiting for confirmation/address verification):\n   - If customer replies \"YES\", confirms the order, OR provides a valid/complete address (house/flat no., landmark):\n     - new_risk_level: \"LOW\"\n     - new_status: \"READY_TO_SHIP\"\n     - updated_reason: Customer confirmed order / provided verified details.\n   - If customer replies \"NO\", asks to cancel, or reply is vague/abusive:\n     - new_risk_level: Current Risk Level\n     - new_status: \"CANCEL_OR_MANUAL_REVIEW\"\n     - updated_reason: Customer cancelled or did not clearly confirm.\nReturn ONLY raw JSON without markdown code fences:\n{\n  \"new_risk_level\": \"LOW\" | \"HIGH\" | \"NDR\",\n  \"new_status\": \"READY_TO_SHIP\" | \"DELIVERY_RETRY\" | \"CANCEL_OR_MANUAL_REVIEW\" | \"RTO_INITIATED\",\n  \"updated_reason\": \"...\",\n  \"summary_for_team\": \"...\"\n}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        592,
+        -144
+      ],
+      "id": "729194a0-3859-4fb7-a037-3eb36c689e60",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        64
+      ],
+      "id": "b06407f8-ff33-49c8-9b0a-15af3f5d8607",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "DmhXmD1bFh7kIiYG",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"new_risk_level\": \"NDR\",\n  \"new_status\": \"DELIVERY_RETRY\",\n  \"updated_reason\": \"Customer provided complete house number and landmark\",\n  \"summary_for_team\": \"Address updated, scheduled for delivery retry\"\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        720,
+        64
+      ],
+      "id": "bbaacdde-75e8-4d0e-ad60-61efeaec8abd",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        656,
+        272
+      ],
+      "id": "1d509b90-73eb-40f6-a12e-b7d919dd096b",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "DmhXmD1bFh7kIiYG",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1luFZik7XLHr_uw14gkvkwZV1OoJyuPGbYl264DoMmoU",
+          "mode": "list",
+          "cachedResultName": "COD Shield Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1luFZik7XLHr_uw14gkvkwZV1OoJyuPGbYl264DoMmoU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1446324615,
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1luFZik7XLHr_uw14gkvkwZV1OoJyuPGbYl264DoMmoU/edit#gid=1446324615"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "summary": "={{ $json.output.summary_for_team }}",
+            "order_id": "={{ $('Get row(s) in sheet').item.json.order_id }}",
+            "risk_level": "={{ $json.output.new_risk_level }}",
+            "status": "={{ $json.output.new_status }}"
+          },
+          "matchingColumns": [
+            "order_id"
+          ],
+          "schema": [
+            {
+              "id": "order_id",
+              "displayName": "order_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "address",
+              "displayName": "address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "city",
+              "displayName": "city",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "pin_code",
+              "displayName": "pin_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "order_value",
+              "displayName": "order_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "payment_mode",
+              "displayName": "payment_mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "risk_score",
+              "displayName": "risk_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "risk_level",
+              "displayName": "risk_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ai_reason",
+              "displayName": "ai_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "waha_reply",
+              "displayName": "waha_reply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        944,
+        -144
+      ],
+      "id": "eb5486f7-d286-439f-83de-1d6880289bda",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "3WdSSmCl56GFq67v",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=✅ <b>ORDER UPDATED IN SHEET</b> Order: {{ $('Edit Fields').item.json.order_id }} New Risk Level: {{ $('Basic LLM Chain').item.json.output.new_risk_level }} New Status: {{ $('Basic LLM Chain').item.json.output.new_status }} Note: {{ $('Basic LLM Chain').item.json.output.summary_for_team }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.3,
+      "position": [
+        1168,
+        -144
+      ],
+      "id": "10845e6a-90b3-4278-8b53-b5653690072a",
+      "name": "Send a text message",
+      "webhookId": "0ceca23e-64b7-40ff-9f03-2e41d3ae6ae6",
+      "credentials": {
+        "telegramApi": {
+          "id": "f2sDx7FdxATtHJqO",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a71d6405-074b-4d16-aa96-b7ee2f9a73ef",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2b1575c5e3c00526ed610e45252b97d9fff4544194ce417156916f0bd91208ba"
+  },
+  "nodeGroups": [],
+  "id": "8ZowtRDQxbRikTSM",
+  "tags": []
+}

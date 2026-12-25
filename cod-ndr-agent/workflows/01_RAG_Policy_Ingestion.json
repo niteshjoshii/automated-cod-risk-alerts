@@ -1,0 +1,157 @@
+{
+  "name": "01_RAG_Policy_Ingestion",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c8d2ea4f-d215-4848-a5f8-4bbf4ee4fe23",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7e6e0e0d-e209-4c5b-a9e8-2a73fa3305e9",
+              "name": "policy_text",
+              "value": "# VYBS / ApexD2C India Pvt. Ltd. — Standard Operating Procedure (SOP)\n## Document Title: Cash on Delivery (COD) Risk Verification, Prepaid Conversion & NDR Recovery Policy\n## Version: 2.4 | Effective Date: December 2026 | Applies To: All Pan-India D2C Orders\n\n---\n\n### SECTION 1: ORDER RISK CLASSIFICATION & SCORING MATRIX\nAll incoming Cash on Delivery (COD) orders must be evaluated by the automated Risk Scoring Agent before warehouse dispatch. Each order receives a composite Risk Score between 0 and 100 based on address integrity, order value, customer history, and behavioral signals.\n\n1.1 Low Risk Orders (Score: 0 to 39)\n- Criteria: Complete address containing House/Flat number, Tower/Building name, Street/Lane, recognized Locality, valid 6-digit Indian PIN code, and non-gibberish customer name. Order value is typically under Rs 2,500.\n- Action: Auto-approve order immediately. Mark status in database as \"Ready to Ship\". Do not send verification WhatsApp messages to avoid unnecessary customer friction.\n\n1.2 Medium Risk Orders (Score: 40 to 70)\n- Criteria: Missing minor details such as flat number or landmark, first-time COD buyer ordering between Rs 2,500 and Rs 5,000, or delivery PIN code categorized as Tier-2/Tier-3 moderate RTO zone.\n- Action: Place order in \"Verification Pending\" queue. Trigger the WhatsApp Negotiation & Verification Agent to politely confirm the order, request any missing landmark, and pitch the approved Prepaid Conversion Discount.\n\n1.3 High Risk Orders (Score: 71 to 100)\n- Criteria: Gibberish or placeholder text in the name or address fields (examples: \"asdfg\", \"test\", \"xyz\", \"abc\", \"qwerty\"), address containing only generic landmarks without street details (examples: \"near temple\", \"near station\", \"main market\", \"bus stand\"), invalid or mismatched City/PIN code pair, or order value exceeding Rs 5,000 with an incomplete address.\n- Action: Immediately set order status to \"HOLD - High Risk\". Do not dispatch to courier partner. Trigger Human-in-the-Loop (HITL) escalation to the Operations Team via Slack/Email and send a polite address-correction request to the customer.\n\n---\n\n### SECTION 2: FRAUD PATTERNS, VELOCITY CHECKS & BLACKLIST RULES\nTo protect logistics margins against prank orders and competitor sabotage, the system must enforce strict velocity and pattern checks:\n\n2.1 Duplicate & Velocity Orders\n- If the same phone number places 2 or more COD orders within a 10-minute window, flag all subsequent orders as High Risk (Score >= 85) and place them on manual Hold.\n- If multiple different customer names share the exact same incomplete address and high order value (> Rs 4,000) within 24 hours, escalate to Ops Lead.\n\n2.2 Historical RTO Behavior\n- Customers with 2 or more previous Return to Origin (RTO) incidents in the last 90 days are no longer eligible for COD. They must be offered Prepaid-only checkout links.\n- Orders where the phone number has an invalid Indian format (not 10 digits starting with 6, 7, 8, or 9 after country code 91) must be rejected automatically.\n\n---\n\n### SECTION 3: PREPAID CONVERSION DISCOUNT & GUARDRAIL RULES\nThe Negotiation Agent is authorized to incentivize customers to switch from COD to Prepaid (UPI/Card) to reduce RTO probability. However, strict financial guardrails apply:\n\n3.1 Approved Discount Tiers\n- For Medium Risk orders or High Value COD orders above Rs 2,500: The agent may offer a FLAT 10% discount OR Rs 150 off, whichever is LOWER.\n- Example A: Order value Rs 1,200 -> 10% is Rs 120 (Lower than Rs 150) -> Max allowed discount is Rs 120.\n- Example B: Order value Rs 3,000 -> 10% is Rs 300 (Higher than Rs 150) -> Max allowed discount is Rs 150.\n\n3.2 Forbidden Promises (Compliance Guardrail)\n- The AI Agent must NEVER promise discounts higher than 10% or exceeding Rs 150.\n- The AI Agent must NEVER offer \"free products\", \"buy 1 get 1\", or \"guaranteed same-day delivery\" unless explicitly authorized in a live campaign.\n- Any message containing an unauthorized discount must be blocked by the Guardrail Agent before hitting the WhatsApp API.\n\n---\n\n### SECTION 4: NDR (NON-DELIVERY REPORT) RECOVERY PLAYBOOK\nWhen a courier partner (Delhivery, Shiprocket, Bluedart, etc.) triggers an NDR webhook indicating a failed delivery attempt, the NDR Recovery Agent must intervene within 30 minutes:\n\n4.1 Reason: \"Customer Unavailable / Door Locked\"\n- Ask the customer to confirm their preferred re-attempt date (Next Day or Within 48 Hours) and preferred time slot:\n  * Morning Slot: 10:00 AM to 1:00 PM\n  * Afternoon Slot: 1:00 PM to 5:00 PM\n  * Evening Slot: 5:00 PM to 8:00 PM\n\n4.2 Reason: \"Incomplete Address / Unable to Locate\"\n- Request a clearer landmark, nearby shop/building name, and ask if an alternate phone number is available for the delivery executive.\n\n4.3 Reason: \"Customer Refused Delivery\"\n- Do not argue or push aggressively. Politely ask for the reason (e.g., ordered by mistake, delayed delivery, out of station) to log feedback for analytics. If they say \"delayed delivery\" or \"out of station\", offer a rescheduled date within 3 days.\n\n4.4 Maximum Re-attempt Limit\n- A maximum of 3 delivery attempts are permitted. If the customer does not respond within 24 hours after the 2nd failed attempt, mark the order as \"RTO Initiated\" to stop further forward logistics costs.\n\n---\n\n### SECTION 5: ESCALATION, SLA & HUMAN-IN-THE-LOOP (HITL)\n- All High Risk orders (Score > 70) and abusive/angry customer replies must be escalated to the Ops Support Lead with full AI Risk Reasoning and conversation history.\n- Operations SLA: High-risk order approvals must be cleared within 4 business hours (10:00 AM to 7:00 PM IST).\n- Estimated Cost Metric: For ROI tracking in analytics dashboards, each prevented fake COD dispatch is logged as saving Rs 180 (average forward + reverse shipping cost in India).",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "1912b54d-16bb-4988-8955-ed1c03eee3f9",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "cod_policies",
+          "mode": "list",
+          "cachedResultName": "cod_policies"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        16
+      ],
+      "id": "c09d0a4c-dddf-4ac6-84b2-8aaa99481bf7",
+      "name": "Qdrant Vector Store",
+      "credentials": {
+        "qdrantApi": {
+          "id": "UbgLRTd4E2V1rB7B",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "embed-english-light-v3.0"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsCohere",
+      "typeVersion": 1,
+      "position": [
+        400,
+        224
+      ],
+      "id": "155beede-2c34-45ed-8282-933c12c9cf25",
+      "name": "Embeddings Cohere",
+      "credentials": {
+        "cohereApi": {
+          "id": "V8KMFpRxjHMrap1w",
+          "name": "Cohere account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        576,
+        224
+      ],
+      "id": "d1e78ab5-c4df-4f9f-8832-6fbb52b99ffb",
+      "name": "Default Data Loader"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Cohere": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "022c67d2-1ef2-4974-8460-80ae00894aab",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2b1575c5e3c00526ed610e45252b97d9fff4544194ce417156916f0bd91208ba"
+  },
+  "nodeGroups": [],
+  "id": "JH2HIYGJHTdMc6OZ",
+  "tags": []
+}

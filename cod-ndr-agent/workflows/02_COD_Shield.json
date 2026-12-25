@@ -1,0 +1,356 @@
+{
+  "name": "02_COD_Shield",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "incoming-order",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5725f3c4-f48b-4220-a1ce-db6d6990498c",
+      "name": "Webhook",
+      "webhookId": "ed076277-8f4f-4e57-94dd-80be36318ae6"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cf04484c-299f-4dbc-8a95-acdc6e7e7a2d",
+              "name": "order_id",
+              "value": "={{ $json.body?.order_id || $json.order_id }}",
+              "type": "string"
+            },
+            {
+              "id": "c9477aff-2beb-4dd5-9c09-ef45baf4b94e",
+              "name": "event_type",
+              "value": "={{ $json.body?.event_type || $json.event_type }}",
+              "type": "string"
+            },
+            {
+              "id": "b3874ab6-a123-4bef-bc12-c5246a3fdad1",
+              "name": "customer_name",
+              "value": "={{ $json.body?.customer_name || $json.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "dbcae450-f2a0-4a4f-a77c-3d345cd458f1",
+              "name": "phone",
+              "value": "={{ $json.body?.phone || $json.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "2167907f-ca3f-4e80-b673-a639bc5a5682",
+              "name": "address",
+              "value": "={{ $json.body?.address || $json.address }}",
+              "type": "string"
+            },
+            {
+              "id": "55608b2b-5ffb-49c7-a3c0-fda84722c5f5",
+              "name": "pin_code",
+              "value": "={{ $json.body?.pin_code || $json.pin_code }}",
+              "type": "string"
+            },
+            {
+              "id": "1c66280f-ab7d-4396-8954-41843665d9b1",
+              "name": "city",
+              "value": "={{ $json.body?.city || $json.city }}",
+              "type": "string"
+            },
+            {
+              "id": "66f070b9-e0b8-4cb4-99cc-4aa5a0b5a106",
+              "name": "order_value",
+              "value": "={{ $json.body?.order_value || $json.order_value }}",
+              "type": "string"
+            },
+            {
+              "id": "e3ef70ac-145a-4291-9792-cec6372cd2e4",
+              "name": "payment_mode",
+              "value": "={{ $json.body?.payment_mode || $json.payment_mode }}",
+              "type": "string"
+            },
+            {
+              "id": "288fec10-f08e-44b2-a0a1-72c23ec38187",
+              "name": "ndr_reason",
+              "value": "={{ $json.body?.ndr_reason || $json.ndr_reason || \"N/A\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c1835ee0-f38f-43ae-89a3-a0586d0a0ac8",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.event_type }}",
+                    "rightValue": "NEW_ORDER",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "9ebc52ab-b184-485d-b05a-94002f8f2c5b"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "a73a2413-96a6-4d39-8b43-4dff41474561",
+                    "leftValue": "={{ $json.event_type }}",
+                    "rightValue": "NDR_FAILED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "def2c075-3a7e-44ae-8cad-cd9355287d49",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "NYQYDLu3UXrBu88z",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/NYQYDLu3UXrBu88z",
+          "cachedResultName": "03_Sub_Risk_Scoring_Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        704,
+        -64
+      ],
+      "id": "506cc938-ea2b-40c4-8ee3-8198851c2ffb",
+      "name": "Call '03_Sub_Risk_Scoring_Agent'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "UdiiGgnoD3fws5MH",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/UdiiGgnoD3fws5MH",
+          "cachedResultName": "04_Sub_NDR_Recovery"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        704,
+        176
+      ],
+      "id": "04e4a862-c5cd-4a45-b9d7-881a10466eb8",
+      "name": "Call '04_Sub_NDR_Recovery'"
+    },
+    {
+      "parameters": {
+        "formTitle": "Test Form",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "order_id"
+            },
+            {
+              "fieldLabel": "event_type",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "NEW_ORDER"
+                  },
+                  {
+                    "option": "NDR_FAILED"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "customer_name"
+            },
+            {
+              "fieldLabel": "phone"
+            },
+            {
+              "fieldLabel": "address",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "city"
+            },
+            {
+              "fieldLabel": "pin_code"
+            },
+            {
+              "fieldLabel": "order_value",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "payment_mode",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "COD"
+                  },
+                  {
+                    "option": "PREPAID"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "ndr_reason"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        -128
+      ],
+      "id": "26b6c661-d103-4a35-b187-9f1b0c73c88b",
+      "name": "On form submission",
+      "webhookId": "f92a12e8-3147-40fd-bad6-9555a26f6151"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Call '03_Sub_Risk_Scoring_Agent'",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call '04_Sub_NDR_Recovery'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d0c12bef-de55-4722-b514-c310a0d85e7b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2b1575c5e3c00526ed610e45252b97d9fff4544194ce417156916f0bd91208ba"
+  },
+  "nodeGroups": [],
+  "id": "BxS5eVM0ZbIqe0k6",
+  "tags": []
+}

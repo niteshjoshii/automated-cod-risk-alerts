@@ -1,0 +1,398 @@
+{
+  "name": "04_Sub_NDR_Recovery",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "da573291-306e-4cbb-9970-073e57c12677",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1luFZik7XLHr_uw14gkvkwZV1OoJyuPGbYl264DoMmoU",
+          "mode": "list",
+          "cachedResultName": "COD Shield Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1luFZik7XLHr_uw14gkvkwZV1OoJyuPGbYl264DoMmoU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1446324615,
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1luFZik7XLHr_uw14gkvkwZV1OoJyuPGbYl264DoMmoU/edit#gid=1446324615"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "order_id": "={{ $json.order_id }}",
+            "customer_name": "={{ $json.customer_name }}",
+            "phone": "={{ $json.phone }}",
+            "address": "={{ $json.address }}",
+            "city": "={{ $json.city }}",
+            "pin_code": "={{ $json.pin_code }}",
+            "order_value": "={{ $json.order_value }}",
+            "payment_mode": "={{ $json.payment_mode }}",
+            "status": "NDR_RECIVED",
+            "waha_reply": "Pending",
+            "timestamp": "={{ $now.format('yyyy-MM-dd HH:mm:ss') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "order_id",
+              "displayName": "order_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "address",
+              "displayName": "address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "city",
+              "displayName": "city",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pin_code",
+              "displayName": "pin_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order_value",
+              "displayName": "order_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payment_mode",
+              "displayName": "payment_mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_score",
+              "displayName": "risk_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_level",
+              "displayName": "risk_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ai_reason",
+              "displayName": "ai_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "waha_reply",
+              "displayName": "waha_reply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "e639a4c3-b10b-4dd4-8cd9-93c077b066de",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "3WdSSmCl56GFq67v",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        336,
+        208
+      ],
+      "id": "dd27ca0e-ed2e-42d8-b52b-6a2186795ed2",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "DmhXmD1bFh7kIiYG",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"recovery_action\": \"REQUEST_ADDRESS_UPDATE\",\n  \"customer_message\": \"Hi Nitesh, your delivery for order ORD-NDR-201 could not be completed due to an incomplete address. Please reply with your complete house/flat number and landmark so we can re-attempt delivery.\"\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        208
+      ],
+      "id": "3f479e83-a0df-46d6-a8f8-c71186c9da87",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an NDR Recovery Specialist for VYBS / ApexD2C.\n\nOrder ID: {{ $('When Executed by Another Workflow').item.json.order_id }}\nCustomer: {{ $('When Executed by Another Workflow').item.json.customer_name }}\nNDR Reason: {{ $('When Executed by Another Workflow').item.json.ndr_reason }}\nAddress: {{ $('When Executed by Another Workflow').item.json.address }}, {{ $('When Executed by Another Workflow').item.json.city }} - {{ $('When Executed by Another Workflow').item.json.pin_code }}\n\nSTRICT RULE:\n- Look ONLY at NDR Reason above.\n- If it mentions address / house number / landmark / incomplete -> set recovery_action to \"REQUEST_ADDRESS_UPDATE\" and in customer_message ask ONLY for the missing house/flat number and landmark. DO NOT mention rescheduling or delivery date.\n- If it mentions customer not available / door locked / phone off -> set recovery_action to \"RESCHEDULE_DELIVERY\" and ask for preferred delivery date/time.\n- If it mentions refused / fake attempt -> set recovery_action to \"CONFIRM_OR_CANCEL\" and ask if they still want the order.\n\nOutput ONLY valid JSON:\n{\n  \"recovery_action\": \"...\",\n  \"customer_message\": \"...\"\n}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        448,
+        0
+      ],
+      "id": "72fa0960-6ccf-495f-8ea3-ce8c2928be4c",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "chatId": "6712672408",
+        "text": "=📦 <b>NDR DELIVERY ALERT — ACTION NEEDED</b>\nOrder: {{ $('When Executed by Another Workflow').item.json.order_id }}\nReason: {{ $('When Executed by Another Workflow').item.json.ndr_reason }}\nAction: {{ $('Basic LLM Chain').item.json.output.recovery_action }}\n\n{{ $('Basic LLM Chain').item.json.output.customer_message }}",
+        "replyMarkup": "forceReply",
+        "forceReply": {},
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.3,
+      "position": [
+        800,
+        0
+      ],
+      "id": "961589a9-6d0e-406c-862e-05ea03c20262",
+      "name": "Send a text message",
+      "webhookId": "34a5da91-9fc9-40d7-ae75-79deee0371ba",
+      "credentials": {
+        "telegramApi": {
+          "id": "f2sDx7FdxATtHJqO",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        528,
+        416
+      ],
+      "id": "e93d1157-3a5d-4f05-a867-8d931cb9aa9c",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "DmhXmD1bFh7kIiYG",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "order_id": "ORD-NDR-201",
+          "event_type": "NDR_FAILED",
+          "customer_name": "Nitesh Test",
+          "phone": "919953212159",
+          "address": "Near main market",
+          "city": "Delhi",
+          "pin_code": "110001",
+          "order_value": 1899,
+          "payment_mode": "COD",
+          "ndr_reason": "Incomplete address - house number missing"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "04c82105-e600-4310-a649-812c79be930c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2b1575c5e3c00526ed610e45252b97d9fff4544194ce417156916f0bd91208ba"
+  },
+  "nodeGroups": [],
+  "id": "UdiiGgnoD3fws5MH",
+  "tags": []
+}
